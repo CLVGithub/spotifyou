@@ -1,37 +1,30 @@
 import requests
 import json
-import yt_dlp
-from credentials import Credentials
-
-
-output_template = "%(title)s.%(ext)s"
-
-ydl_opts = {
-    "format": "bestaudio/best",  # best audio stream
-    "outtmpl": output_template,  # output filename template
-    "postprocessors": [
-        {
-            "key": "FFmpegExtractAudio",  # extract audio
-            "preferredcodec": "mp3",  # convert to mp3
-            "preferredquality": "0",  # highest quality
-        }
-    ],
-    "noplaylist": True,  # just the top result
-}
+from credentials import read_credentials
+import logging
 
 
 class SpotifyClient:
-    def __init__(self, client_id, client_secret):
-        # TODO: static class for credential retrieval
-        self._client_id = Credentials.read_credentials()
-        self._client_id = client_id
-        self._client_secret = client_secret
+    def __init__(self):
+        self._client_id, self._client_secret = read_credentials()
 
-    def download_playlist(self, playlist_url):
+    def retrieve_playlist(self, playlist_id):
+        logging.info("Initiating playlist dictionary compilation.")
         self._obtain_access_token()
-        self._obtain_song_list(playlist_url)
+
+        playlist_name = self._obtain_playlist_name(playlist_id)
+        track_list = self._obtain_tracklist(playlist_id)
+
+        final_data = {
+            "id": playlist_id,
+            "name": playlist_name,
+            "tracks": track_list,
+        }
+        return final_data
 
     def _obtain_access_token(self):
+        logging.info("Obtaining access token.")
+
         token_url = "https://accounts.spotify.com/api/token"
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
         payload = f"grant_type=client_credentials&client_id={self._client_id}&client_secret={self._client_secret}"
@@ -40,27 +33,68 @@ class SpotifyClient:
         content = json.loads(response.text)
         self._access_token = content["access_token"]
 
-    def _obtain_song_list(self, playlist_id):
+    def _obtain_playlist_name(self, playlist_id):
+        logging.info("Obtaining playlist name.")
         headers = {"Authorization": f"Bearer {self._access_token}"}
-        params = {
-            "limit": 1,
-            "offset": 225,
-            "fields": "total, items(track(name, artists(name)))",
-        }
+        params = {"fields": "name"}
+
         response = requests.get(
-            f"https://api.spotify.com/v1/playlists/{playlist_id}/tracks",
+            f"https://api.spotify.com/v1/playlists/{playlist_id}",
             headers=headers,
             params=params,
         )
         content_json = json.loads(response.text)
-        print(json.dumps(content_json, indent=2))
+        return content_json["name"]
 
-        for item in content_json["items"]:
-            song_name = item["track"]["name"]
-            artists = [artist["name"] for artist in item["track"]["artists"]]
-            artists_string = " ".join(artists)
-            search_term = f"{song_name} {artists_string}"
-            print(search_term)
-            print("Downloading...")
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([f"ytsearch:{search_term}"])
+    def _obtain_tracklist(self, playlist_id):
+        logging.info("Obtaining list of tracks.")
+        limit = 50
+        offset = 0
+
+        track_list = []
+        headers = {"Authorization": f"Bearer {self._access_token}"}
+        while True:
+            params = {
+                "limit": limit,
+                "offset": offset,
+                "fields": "total, items(track(id, name, artists(name, id), album(release_date)))",
+            }
+            response = requests.get(
+                f"https://api.spotify.com/v1/playlists/{playlist_id}/tracks",
+                headers=headers,
+                params=params,
+            )
+            content_json = json.loads(response.text)
+            for item in content_json["items"]:
+                song_name = item["track"]["name"]
+                artists = [
+                    (artist["id"], artist["name"])
+                    for artist in item["track"]["artists"]
+                ]
+                release_date = item["track"]["album"]["release_date"]
+                id = item["track"]["id"]
+
+                track_list.append(
+                    {
+                        "id": id,
+                        "name": song_name,
+                        "artists": artists,
+                        "release_date": release_date,
+                    }
+                )
+
+            if content_json["total"] < offset:
+                break
+            offset += limit
+
+        return track_list
+
+
+if __name__ == "__main__":
+    client = SpotifyClient()
+    client._obtain_access_token()
+    playlist_name = client._obtain_playlist_name("70SXAuhRbYIDmWHLrjM6gu")
+    print(playlist_name)
+    # print(json.dumps(client.retrieve_playlist("70SXAuhRbYIDmWHLrjM6gu"), indent=2))
+    # logging.debug("Retrieved Spotify Playlist:")
+    # logging.debug(client.retrieve_playlist("70SXAuhRbYIDmWHLrjM6gu"))

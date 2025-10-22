@@ -1,14 +1,25 @@
 from spotify_client import SpotifyClient
+from db_manager import DatabaseManager
+from youtube_client import YoutubeClient
+from controller import Controller
+import sys
+import logging
 
-CLIENT_ID = "4e3d603e77004193916599000362d624"
-CLIENT_SECRET = "49ddfa67853a4efa9f824152f1b102f7"
 PLAYLIST_ID = "70SXAuhRbYIDmWHLrjM6gu"
 
 
 def main():
-    client = SpotifyClient(CLIENT_ID, CLIENT_SECRET)
-    client.download_playlist(PLAYLIST_ID)
+    spotify = SpotifyClient()
+    db = DatabaseManager()
+    youtube = YoutubeClient()
+    controller = Controller(spotify, db, youtube)
+
+    controller.update_playlist(sys.argv[1])
+
+    # playlist = client.retrieve_playlist(PLAYLIST_ID)
+    # print(playlist)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()
