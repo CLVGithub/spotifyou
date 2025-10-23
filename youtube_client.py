@@ -1,4 +1,4 @@
-import yt_dlp
+from yt_dlp import YoutubeDL
 
 
 class YoutubeClient:
@@ -17,26 +17,42 @@ class YoutubeClient:
         "noplaylist": True,  # just the top result
     }
 
-    def download_track(self, track_name, artists):
+    def __init__(self):
+        self._listeners = []
+
+    def _download_track(self, track_name, artists):
         artists_string = " ".join(artists)
         search_term = f"{track_name} {artists_string}"
-        with yt_dlp.YoutubeDL(self.ydl_opts) as ydl:
-            ydl.download([f"ytsearch:{search_term}"])
+        with YoutubeDL(self.ydl_opts) as ydl:
+            error_code = ydl.download([f"ytsearch:{search_term}"])  # -show -live
+            if error_code == 0:
+                return True
+            return False
 
-    # def download_everything(self):
-    #     content_json = json.loads(response.text)
-    #     print(json.dumps(content_json, indent=2))
-    #     for item in content_json["items"]:
-    #         song_name = item["track"]["name"]
-    #         artists = [artist["name"] for artist in item["track"]["artists"]]
-    #         artists_string = " ".join(artists)
-    #         search_term = f"{song_name} {artists_string}"
-    #         print(search_term)
-    #         print("Downloading...")
-    #         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-    #             ydl.download([f"ytsearch:{search_term}"])
+    def add_download_listener(self, listener):
+        self._listeners.append(listener)
+
+    def _notify_download_complete(self, track_id):
+        for callback in self._listeners:
+            callback(track_id)
+
+    def download_list(self, download_list):
+        for key in download_list:
+            try:
+                success = self._download_track(
+                    download_list[key][0], download_list[key][1]
+                )
+                if success:
+                    self._notify_download_complete(key)
+            except Exception as e:
+                print(
+                    f"Unexpected error encountered during download of track {download_list[key][0]}: {e}"
+                )
 
 
 if __name__ == "__main__":
     youtube = YoutubeClient()
-    youtube.download_track("somewhere I belong", ["linkin park"])
+    youtube._download_track(
+        "dyIeNYt_Vvs",
+        [" "],
+    )

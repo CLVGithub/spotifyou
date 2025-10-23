@@ -149,27 +149,34 @@ class DatabaseManager:
                     params = (track_id, artist_id)
                     cur.execute(query, params)
 
-    def retrieve_download_prompts(self, playlist_id):
+    def retrieve_download_list(self, playlist_id):
         with self.conn.cursor() as cur:
             query = """
                 SELECT t.id, t.name, a.name
-                FROM tracks t
-                JOIN track_artists ta on t.id = ta.track_id
+                FROM tracks t 
+                JOIN track_artists ta on t.id = ta.track_id 
                 JOIN artists a on ta.artist_id = a.id
-                WHERE downloaded = false
+                JOIN playlist_tracks pa on pa.track_id = t.id
+                WHERE downloaded = false and pa.playlist_id = %s
             """
-            cur.execute(query)
+            params = (playlist_id,)
+            cur.execute(query, params)
 
             data = cur.fetchall()
+
             track_dict = {}
-            for track in data:
-                track_dict[track[0]] = (
-                    f"{track[1]} {track[2]}"
-                    if track[0] not in track_dict
-                    else f"{track_dict[track[0]]} {track[2]}"
-                )
+            for track_id, track_name, artist_name in data:
+                if track_id not in track_dict:
+                    track_dict[track_id] = [track_name, [artist_name]]
+                else:
+                    track_dict[track_id][1].append(artist_name)
 
             return track_dict
+
+    # TODO: a function that sets the downloaded attribute in a relation after
+    # a successful download
+    def set_as_downloaded(self, track_id):
+        print(f"Set track with id {track_id} as downloaded.")
 
 
 if __name__ == "__main__":
@@ -181,6 +188,6 @@ if __name__ == "__main__":
     # db._close()
 
     db = DatabaseManager()
-    tracks = db.retrieve_download_prompts("70SXAuhRbYIDmWHLrjM6gu")
+    tracks = db.retrieve_download_list("70SXAuhRbYIDmWHLrjM6gu")
     print(json.dumps(tracks, indent=2))
     print(len(tracks))

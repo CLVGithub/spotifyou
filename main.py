@@ -14,8 +14,9 @@ def main():
     youtube = YoutubeClient()
     controller = Controller(spotify, db, youtube)
 
-    controller.update_playlist(sys.argv[1])
+    # controller.update_playlist(sys.argv[1])
 
+    controller.download_playlist(sys.argv[1])
     # playlist = client.retrieve_playlist(PLAYLIST_ID)
     # print(playlist)
 
