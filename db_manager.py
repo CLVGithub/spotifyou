@@ -153,8 +153,8 @@ class DatabaseManager:
         with self.conn.cursor() as cur:
             query = """
                 SELECT t.id, t.name, a.name
-                FROM tracks t 
-                JOIN track_artists ta on t.id = ta.track_id 
+                FROM tracks t
+                JOIN track_artists ta on t.id = ta.track_id
                 JOIN artists a on ta.artist_id = a.id
                 JOIN playlist_tracks pa on pa.track_id = t.id
                 WHERE downloaded = false and pa.playlist_id = %s
@@ -173,10 +173,18 @@ class DatabaseManager:
 
             return track_dict
 
-    # TODO: a function that sets the downloaded attribute in a relation after
-    # a successful download
-    def set_as_downloaded(self, track_id):
-        print(f"Set track with id {track_id} as downloaded.")
+    def set_as_downloaded(self, track_id, file_path):
+        with self.conn.cursor() as cur:
+            query = """
+                update tracks
+                set downloaded = true,
+                file_path = %s
+                where id = %s;
+            """
+            # TODO: take the destination of the storage location and combine it with the file name
+            params = (file_path, track_id)
+            cur.execute(query, params)
+            print(f"Set track with id {track_id} as downloaded.")
 
 
 if __name__ == "__main__":

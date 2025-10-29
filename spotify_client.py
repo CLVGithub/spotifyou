@@ -1,6 +1,6 @@
 import requests
 import json
-from credentials import read_credentials
+from configuration import read_credentials
 import logging
 
 
