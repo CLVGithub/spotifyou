@@ -2,6 +2,7 @@ from spotify_client import SpotifyClient
 from db_manager import DatabaseManager
 from youtube_client import YoutubeClient
 from controller import Controller
+from view import View
 import sys
 import logging
 
@@ -11,14 +12,13 @@ PLAYLIST_ID = "70SXAuhRbYIDmWHLrjM6gu"
 def main():
     spotify = SpotifyClient()
     db = DatabaseManager()
-    youtube = YoutubeClient()
-    controller = Controller(spotify, db, youtube)
+    youtube = YoutubeClient("/home/conraad/")
+    view = View()
+    controller = Controller(spotify, db, youtube, view)
 
-    # controller.update_playlist(sys.argv[1])
+    controller.run()
 
-    controller.download_playlist(sys.argv[1])
-    # playlist = client.retrieve_playlist(PLAYLIST_ID)
-    # print(playlist)
+    # controller.download_playlist(sys.argv[1])
 
 
 if __name__ == "__main__":

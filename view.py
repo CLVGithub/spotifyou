@@ -2,16 +2,13 @@ import streamlit as st
 
 
 class View:
-    def update_configuration(client_id, client_secret, download_folder):
-        pass
+    def get_user_actions(self):
+        return {
+            "update_configuration": st.session_state.get("update_configuration", None),
+            "add_playlist": st.session_state.get("add_playlist", None),
+        }
 
-    def register_config_listener():
-        pass
-
-    def sync_playlists():
-        print("syncing playlists...")
-
-    def render(self):
+    def render(self, config):
         st.header("Spotify Playlist Downloader")
         tabs = st.tabs(["Download", "Browse", "Settings"])
 
@@ -20,7 +17,7 @@ class View:
             st.write("Enter a playlist's ID to add it to the database.")
             playlist_id = st.text_input("Playlist ID")
             if st.button("Add Playlist"):
-                st.toast("The button was pressed!", icon="😍")
+                st.session_state.add_playlist = playlist_id
 
             st.subheader("Download Playlist")
             st.write("Select a playlist to download from the dropdown menu.")
@@ -28,12 +25,17 @@ class View:
             print(choice)
 
         with tabs[2]:
-            client_id = st.text_input("Client ID")
-            client_secret = st.text_input("Client Secret")
-            download_folder = st.text_input("Download Folder")
-            if st.button(
-                "Apply Settings",
-                on_click=self.update_configuration,
-                args=(client_id, client_secret, download_folder),
-            ):
-                st.toast("The button was pressed!", icon="😍")
+            client_id = st.text_input("Client ID", placeholder=config["client_id"])
+            client_secret = st.text_input(
+                "Client Secret", placeholder=config["client_secret"]
+            )
+            download_folder = st.text_input(
+                "Download Folder", placeholder=config["download_folder"]
+            )
+            if st.button("Apply Settings"):
+                st.session_state.update_configuration = {
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                    "download_folder": download_folder,
+                }
+                st.toast("Settings updated!", icon="❤️")

@@ -5,7 +5,7 @@ import os
 class YoutubeClient:
     def __init__(self, download_folder):
         self._listeners = []
-        self.output_template = os.join(download_folder, "%(title)s.%(ext)s")
+        self.output_template = os.path.join(download_folder, "%(title)s.%(ext)s")
         self.ydl_opts = {
             "format": "bestaudio/best",  # best audio stream
             "outtmpl": self.output_template,  # output filename template

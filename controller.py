@@ -1,21 +1,23 @@
 import configuration
+import streamlit as st
 
 
 class Controller:
-    def __init__(self, spotify, db, youtube):
+    def __init__(self, spotify, db, youtube, view):
         self.spotify = spotify
         self.db = db
         self.youtube = youtube
+        self.view = view
 
         # register listener
         self.youtube.register_download_listener(self._on_download_complete)
 
-    def _update_playlist(self, playlist_id):
+    def update_playlist(self, playlist_id):
         retrieved_playlist = self.spotify.retrieve_playlist(playlist_id)
         self.db.insert_playlist(retrieved_playlist)
 
     def download_playlist(self, playlist_id):
-        self._update_playlist(playlist_id)
+        self.update_playlist(playlist_id)
         download_list = self.db.retrieve_download_list(playlist_id)
         self.youtube.download_list(download_list)
 
@@ -31,4 +33,25 @@ class Controller:
         }
         configuration.write_data(data)
 
-    # def run(self):
+    def run(self):
+        config = configuration.read_configurations()
+        self.view.render(config)
+        actions = self.view.get_user_actions()
+
+        action = actions["update_configuration"]
+        if action:
+            st.session_state.update_configuration = None
+            self.update_configuration(
+                action["client_id"],
+                action["client_secret"],
+                action["download_folder"],
+            )
+
+        action = actions["add_playlist"]
+        if action:
+            st.session_state.add_playlist = None
+            self.update_configuration(
+                action["client_id"],
+                action["client_secret"],
+                action["download_folder"],
+            )
