@@ -6,8 +6,6 @@ from view import View
 import sys
 import logging
 
-PLAYLIST_ID = "70SXAuhRbYIDmWHLrjM6gu"
-
 
 def main():
     spotify = SpotifyClient()

@@ -92,6 +92,7 @@ class DatabaseManager:
             cur.execute(query)
 
     def insert_playlist(self, playlist):
+        self._setup_tables()
         playlist_id = playlist["id"]
         playlist_name = playlist["name"]
         tracks = playlist["tracks"]
@@ -186,6 +187,17 @@ class DatabaseManager:
             cur.execute(query, params)
             print(f"Set track with id {track_id} as downloaded.")
 
+    def retrieve_playlists(self):
+        with self.conn.cursor() as cur:
+            query = """
+                SELECT *
+                FROM playlists
+            """
+            cur.execute(query)
+            data = cur.fetchall()
+            return data
+
+
 
 if __name__ == "__main__":
     # wipe all the tables
@@ -196,6 +208,5 @@ if __name__ == "__main__":
     # db._close()
 
     db = DatabaseManager()
-    tracks = db.retrieve_download_list("70SXAuhRbYIDmWHLrjM6gu")
-    print(json.dumps(tracks, indent=2))
-    print(len(tracks))
+    db.retrieve_playlists()
+    db._close()

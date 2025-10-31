@@ -6,23 +6,35 @@ class View:
         return {
             "update_configuration": st.session_state.get("update_configuration", None),
             "add_playlist": st.session_state.get("add_playlist", None),
+            "chosen_playlist_id": st.session_state.get("chosen_playlist_id", None),
+            "download": st.session_state.get("download", False),
         }
 
-    def render(self, config):
+    def render(self, config, playlists):
         st.header("Spotify Playlist Downloader")
         tabs = st.tabs(["Download", "Browse", "Settings"])
 
         with tabs[0]:
             st.subheader("Add Playlist")
-            st.write("Enter a playlist's ID to add it to the database.")
+            st.write(
+                "Enter a playlist's ID to add it to the database.  It can then be downloaded."
+            )
             playlist_id = st.text_input("Playlist ID")
             if st.button("Add Playlist"):
                 st.session_state.add_playlist = playlist_id
 
             st.subheader("Download Playlist")
             st.write("Select a playlist to download from the dropdown menu.")
-            choice = st.selectbox("Playlists", ["beatles", "mampo playlist"])
-            print(choice)
+            playlist_ids = [x for x, _ in playlists]
+            playlist_names = [y for _, y in playlists]
+            name_to_id = dict(zip(playlist_names, playlist_ids))
+            choice = st.selectbox("Playlists", playlist_names)
+            if choice:
+                chosen_playlist_id = name_to_id[choice]
+                print(chosen_playlist_id)
+                st.session_state.chosen_playlist_id = chosen_playlist_id
+            if st.button("Download"):
+                st.session_state.download = True
 
         with tabs[2]:
             client_id = st.text_input("Client ID", placeholder=config["client_id"])
@@ -38,4 +50,4 @@ class View:
                     "client_secret": client_secret,
                     "download_folder": download_folder,
                 }
-                st.toast("Settings updated!", icon="❤️")
+                st.toast("Settings updated!", icon="🎉")

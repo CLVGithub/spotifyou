@@ -35,7 +35,8 @@ class Controller:
 
     def run(self):
         config = configuration.read_configurations()
-        self.view.render(config)
+        playlists = self.db.retrieve_playlists()
+        self.view.render(config, playlists)
         actions = self.view.get_user_actions()
 
         action = actions["update_configuration"]
@@ -50,8 +51,13 @@ class Controller:
         action = actions["add_playlist"]
         if action:
             st.session_state.add_playlist = None
-            self.update_configuration(
-                action["client_id"],
-                action["client_secret"],
-                action["download_folder"],
-            )
+            self.update_playlist(action)
+
+        action = actions["download"]
+        if action:
+            playlist_id = actions["chosen_playlist_id"]
+            if playlist_id:
+                print(f"Downloading playlist {playlist_id}")
+                self.download_playlist(playlist_id)
+            st.session_state.chosen_playlist_id = None
+            st.session_state.download = False
