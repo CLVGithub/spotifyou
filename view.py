@@ -11,8 +11,12 @@ class View:
             "download_all": st.session_state.get("download_all", False),
         }
 
-    def _set_download_state(self):
+    def _set_download_state(self, playlist_id):
         st.session_state.download = True
+        st.session_state.chosen_playlist_id = playlist_id
+
+    def _set_download_all_state(self):
+        st.session_state.download_all = True
 
 
     def notify_toast(self, notification):
@@ -37,15 +41,10 @@ class View:
             playlist_names = [y for _, y in playlists]
             name_to_id = dict(zip(playlist_names, playlist_ids))
             choice = st.selectbox("Playlists", playlist_names)
-            if choice:
-                chosen_playlist_id = name_to_id[choice]
-                st.session_state.chosen_playlist_id = chosen_playlist_id
+            chosen_playlist_id = name_to_id[choice]
 
-            st.button("Download", on_click=self._set_download_state)
-            # if st.button("Download"):
-            #     st.session_state.download = True
-            if st.button("Download All"):
-                st.session_state.download_all = True
+            st.button("Download", on_click=self._set_download_state, args=(chosen_playlist_id,))
+            st.button("Download All", on_click=self._set_download_all_state)
 
         with tabs[1]:
             client_id = st.text_input("Client ID", placeholder=config["client_id"])
