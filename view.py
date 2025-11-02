@@ -8,6 +8,7 @@ class View:
             "add_playlist": st.session_state.get("add_playlist", None),
             "chosen_playlist_id": st.session_state.get("chosen_playlist_id", None),
             "download": st.session_state.get("download", False),
+            "download_all": st.session_state.get("download_all", False),
         }
 
     def render(self, config, playlists):
@@ -31,10 +32,11 @@ class View:
             choice = st.selectbox("Playlists", playlist_names)
             if choice:
                 chosen_playlist_id = name_to_id[choice]
-                print(chosen_playlist_id)
                 st.session_state.chosen_playlist_id = chosen_playlist_id
             if st.button("Download"):
                 st.session_state.download = True
+            if st.button("Download All"):
+                st.session_state.download_all = True
 
         with tabs[2]:
             client_id = st.text_input("Client ID", placeholder=config["client_id"])

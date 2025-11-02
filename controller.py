@@ -19,9 +19,9 @@ class Controller:
     def download_playlist(self, playlist_id):
         self.update_playlist(playlist_id)
         download_list = self.db.retrieve_download_list(playlist_id)
-        self.youtube.download_list(download_list)
+        playlist_name = self.db.retrieve_playlist_name(playlist_id)
+        self.youtube.download_list(download_list, playlist_name)
 
-    # FIX: Have it also send the download location with the file name to be inserted into the db
     def _on_download_complete(self, track_id, file_path):
         self.db.set_as_downloaded(track_id, file_path)
 
@@ -34,10 +34,22 @@ class Controller:
         configuration.write_data(data)
 
     def run(self):
-        config = configuration.read_configurations()
-        playlists = self.db.retrieve_playlists()
-        self.view.render(config, playlists)
+
         actions = self.view.get_user_actions()
+
+        playlist_id = actions["add_playlist"]
+        if playlist_id:
+            st.session_state.add_playlist = None
+            self.update_playlist(playlist_id)
+
+        download = actions["download"]
+        if download:
+            playlist_id = actions["chosen_playlist_id"]
+            if playlist_id:
+                print(f"Downloading playlist {playlist_id}")
+                self.download_playlist(playlist_id)
+            st.session_state.chosen_playlist_id = None
+            st.session_state.download = False
 
         action = actions["update_configuration"]
         if action:
@@ -48,16 +60,6 @@ class Controller:
                 action["download_folder"],
             )
 
-        action = actions["add_playlist"]
-        if action:
-            st.session_state.add_playlist = None
-            self.update_playlist(action)
-
-        action = actions["download"]
-        if action:
-            playlist_id = actions["chosen_playlist_id"]
-            if playlist_id:
-                print(f"Downloading playlist {playlist_id}")
-                self.download_playlist(playlist_id)
-            st.session_state.chosen_playlist_id = None
-            st.session_state.download = False
+        config = configuration.read_configurations()
+        playlists = self.db.retrieve_playlists()
+        self.view.render(config, playlists)

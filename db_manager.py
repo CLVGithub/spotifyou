@@ -13,6 +13,7 @@ class DatabaseManager:
             port=5432,
         )
         self.conn.autocommit = True
+        self._setup_tables()
 
     def _close(self):
         self.conn.close()
@@ -92,7 +93,6 @@ class DatabaseManager:
             cur.execute(query)
 
     def insert_playlist(self, playlist):
-        self._setup_tables()
         playlist_id = playlist["id"]
         playlist_name = playlist["name"]
         tracks = playlist["tracks"]
@@ -182,10 +182,8 @@ class DatabaseManager:
                 file_path = %s
                 where id = %s;
             """
-            # TODO: take the destination of the storage location and combine it with the file name
             params = (file_path, track_id)
             cur.execute(query, params)
-            print(f"Set track with id {track_id} as downloaded.")
 
     def retrieve_playlists(self):
         with self.conn.cursor() as cur:
@@ -197,6 +195,19 @@ class DatabaseManager:
             data = cur.fetchall()
             return data
 
+    def retrieve_playlist_name(self, playlist_id):
+        with self.conn.cursor() as cur:
+            query = """
+                SELECT name
+                FROM playlists
+                WHERE id = %s
+            """
+            params = (playlist_id,)
+            cur.execute(query, params)
+            data = cur.fetchone()
+            return data[0]
+
+
 
 
 if __name__ == "__main__":
@@ -206,7 +217,8 @@ if __name__ == "__main__":
     # db = DatabaseManager()
     # db._setup_tables()
     # db._close()
-
+    #
     db = DatabaseManager()
-    db.retrieve_playlists()
+    db.retrieve_playlist_name("0D0jSRlZhzHpZs8WxpuNrh")
+    # db.retrieve_playlists()
     db._close()

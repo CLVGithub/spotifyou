@@ -28,15 +28,6 @@ def write_data(data_dict: dict):
         json.dump(data, file)
 
 
-# def set_download_folder(download_folder):
-#     write_data({"download_folder": download_folder})
-#
-#
-# def set_credentials(client_id, client_secret):
-#     data_write = {"client_id": client_id, "client_secret": client_secret}
-#     write_data(data_write)
-
-
 if __name__ == "__main__":
     # set_download_folder("/mnt/External/Downloads")
     # print(json.dumps(read_configurations(), indent=2))

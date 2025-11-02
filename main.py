@@ -10,13 +10,11 @@ import logging
 def main():
     spotify = SpotifyClient()
     db = DatabaseManager()
-    youtube = YoutubeClient("/home/conraad/")
+    youtube = YoutubeClient()
     view = View()
     controller = Controller(spotify, db, youtube, view)
 
     controller.run()
-
-    # controller.download_playlist(sys.argv[1])
 
 
 if __name__ == "__main__":
