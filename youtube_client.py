@@ -26,8 +26,8 @@ class YoutubeClient:
         with YoutubeDL(self.ydl_opts) as ydl:
             info = ydl.extract_info(f"ytsearch:{search_term}", download=True)
             file_path = ydl.prepare_filename(info)
-            print("THIS IS THE FILE DOWNLOAD PATH")
-            print(file_path)
+            # print("THIS IS THE FILE DOWNLOAD PATH")
+            # print(file_path)
             return file_path
 
     def register_download_listener(self, listener):

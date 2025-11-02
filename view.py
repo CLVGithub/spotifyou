@@ -11,9 +11,16 @@ class View:
             "download_all": st.session_state.get("download_all", False),
         }
 
+    def _set_download_state(self):
+        st.session_state.download = True
+
+
+    def notify_toast(self, notification):
+        st.toast(notification)
+
     def render(self, config, playlists):
         st.header("Spotify Playlist Downloader")
-        tabs = st.tabs(["Download", "Browse", "Settings"])
+        tabs = st.tabs(["Download", "Settings"])
 
         with tabs[0]:
             st.subheader("Add Playlist")
@@ -21,7 +28,7 @@ class View:
                 "Enter a playlist's ID to add it to the database.  It can then be downloaded."
             )
             playlist_id = st.text_input("Playlist ID")
-            if st.button("Add Playlist"):
+            if st.button("Add/Update Playlist"):
                 st.session_state.add_playlist = playlist_id
 
             st.subheader("Download Playlist")
@@ -33,12 +40,14 @@ class View:
             if choice:
                 chosen_playlist_id = name_to_id[choice]
                 st.session_state.chosen_playlist_id = chosen_playlist_id
-            if st.button("Download"):
-                st.session_state.download = True
+
+            st.button("Download", on_click=self._set_download_state)
+            # if st.button("Download"):
+            #     st.session_state.download = True
             if st.button("Download All"):
                 st.session_state.download_all = True
 
-        with tabs[2]:
+        with tabs[1]:
             client_id = st.text_input("Client ID", placeholder=config["client_id"])
             client_secret = st.text_input(
                 "Client Secret", placeholder=config["client_secret"]
