@@ -3,7 +3,6 @@ from db_manager import DatabaseManager
 from youtube_client import YoutubeClient
 from controller import Controller
 from view import View
-import sys
 import logging
 
 
