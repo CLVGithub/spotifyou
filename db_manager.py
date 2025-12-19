@@ -3,6 +3,7 @@ import re
 import json
 
 
+# TODO: create a spotifyou database if it doesn't already exist
 class DatabaseManager:
     def __init__(self):
         self.conn = psycopg.connect(
@@ -206,8 +207,6 @@ class DatabaseManager:
             cur.execute(query, params)
             data = cur.fetchone()
             return data[0]
-
-
 
 
 if __name__ == "__main__":

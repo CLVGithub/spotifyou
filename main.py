@@ -7,6 +7,7 @@ import logging
 
 
 def main():
+    # FIX: requires pressing Add/Update Playlist twice to add playlist to database
     spotify = SpotifyClient()
     db = DatabaseManager()
     youtube = YoutubeClient()
